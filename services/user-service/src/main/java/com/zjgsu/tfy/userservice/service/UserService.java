@@ -1,0 +1,7 @@
+package com.zjgsu.tfy.userservice.service;
+
+import com.zjgsu.tfy.userservice.entity.User;
+
+public interface UserService {
+    void addUser(User user);
+}

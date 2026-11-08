@@ -1,5 +1,6 @@
 package com.zjgsu.tfy.service;
 
+import com.zjgsu.tfy.dto.VisitCreateDTO;
 import com.zjgsu.tfy.model.Visit;
 import com.zjgsu.tfy.repository.PetRepository;
 import com.zjgsu.tfy.repository.VisitRepository;
@@ -16,15 +17,22 @@ public class VisitService {
         this.petRepository = petRepository;
     }
 
-    public Visit createVisit(Visit visit){
-        // 业务规则：宠物必须存在，才能新增就诊记录
-        if(petRepository.findById(visit.getPetId()).isEmpty()){
+    public Visit createVisit(VisitCreateDTO dto){
+        if(petRepository.findById(dto.getPetId()).isEmpty()){
             throw new RuntimeException("该宠物不存在，无法添加就诊记录");
         }
+        Visit visit = new Visit();
+        visit.setPetId(dto.getPetId());
+        visit.setDescription(dto.getDescription());
+        visit.setVisitDate(dto.getVisitDate());
         return visitRepository.save(visit);
     }
 
     public List<Visit> getVisitsByPetId(Long petId){
         return visitRepository.findByPetId(petId);
+    }
+
+    public List<Visit> findAllVisits(){
+        return visitRepository.findAll();
     }
 }

@@ -1,5 +1,6 @@
 package com.zjgsu.tfy.controller;
 
+import com.zjgsu.tfy.dto.PetCreateDTO;
 import com.zjgsu.tfy.model.Pet;
 import com.zjgsu.tfy.service.PetService;
 import org.springframework.http.HttpStatus;
@@ -18,8 +19,8 @@ public class PetController {
     }
 
     @PostMapping
-    public ResponseEntity<Pet> create(@RequestBody Pet pet){
-        Pet saved = petService.createPet(pet);
+    public ResponseEntity<Pet> create(@RequestBody PetCreateDTO dto){
+        Pet saved = petService.createPet(dto);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);
     }
 
@@ -31,7 +32,8 @@ public class PetController {
 
     @GetMapping
     public ResponseEntity<List<Pet>> listAll(){
-        List<Pet> list = petService.findAllPets();
-        return ResponseEntity.ok(list);
+        return ResponseEntity.ok(petService.findAllPets());
     }
+
+    
 }
