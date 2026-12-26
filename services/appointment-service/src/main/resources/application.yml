@@ -1,16 +1,28 @@
+server:
+  port: 8083
+
 spring:
   application:
     name: appointment-service
   cloud:
     nacos:
       discovery:
-        server-addr: nacos:8848
+        server-addr: ${NACOS_SERVER_ADDR:nacos-server:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
   datasource:
-    url: jdbc:mysql://mysql:3306/micro_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://mysql:3306/db_appointment?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root
-    password: ${MYSQL_ROOT_PASSWORD}
+    password: ${MYSQL_ROOT_PASSWORD:root123456}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 remote:
-  pet-service:
-    url: http://pet-service:8080
-    connect-timeout: 3000
-    read-timeout: 5000
+  timeout:
+    connect: 3000
+    read: 5000

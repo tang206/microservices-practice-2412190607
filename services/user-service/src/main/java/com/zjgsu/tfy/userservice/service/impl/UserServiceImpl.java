@@ -15,4 +15,9 @@ public class UserServiceImpl implements UserService {
     public void addUser(User user) {
         userMapper.insert(user);
     }
+
+    @Override
+    public User getUserById(Long id) {
+        return userMapper.selectById(id);
+    }
 }

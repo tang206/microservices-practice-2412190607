@@ -1,4 +1,5 @@
 package com.zjgsu.tfy.appointmentservice.config;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,13 +8,13 @@ import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class RestTemplateConfig {
-    @Value("${remote.pet-service.connect-timeout}")
+    @Value("${remote.timeout.connect:3000}")
     private int connectTimeout;
-    @Value("${remote.pet-service.read-timeout}")
+    @Value("${remote.timeout.read:5000}")
     private int readTimeout;
 
     @Bean
-    public RestTemplate restTemplate(){
+    public RestTemplate restTemplate() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(connectTimeout);
         factory.setReadTimeout(readTimeout);

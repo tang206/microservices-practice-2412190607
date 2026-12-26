@@ -11,65 +11,100 @@ services:
       - "3308:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     command:
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   nacos-server:
-    image: docker.1ms.run/nacos/nacos-server:v2.2.3
+    image: docker.1ms.run/nacos/nacos-server:v3.2.4
     container_name: nacos-server
     restart: always
     environment:
       - MODE=standalone
-      - JAVA_OPT=-XX:-UseContainerSupport
+      - NACOS_AUTH_ENABLE=false
+      - NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789
+      - NACOS_AUTH_IDENTITY_KEY=serverIdentity
+      - NACOS_AUTH_IDENTITY_VALUE=security
     ports:
-      - "8848:8848"
-      - "9848:9848"
+      - "18080:8080"   # 控制台端口（3.x 控制台是 8080）
+      - "8848:8848"    # 服务端 HTTP API（服务注册用）
+      - "9848:9848"    # gRPC
       - "9849:9849"
+    volumes:
+      - nacos-data:/home/nacos/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/ || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
   user-service:
     build: ./user-service
     container_name: user-service
-    restart: always
+    restart: no
     depends_on:
-      - mysql
-      - nacos-server
+      mysql:
+        condition: service_healthy
+      nacos-server:
+        condition: service_healthy
     ports:
       - "8081:8081"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/user_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_user?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root123456
-      NACOS_ADDR: nacos-server:8848
+      NACOS_SERVER_ADDR: nacos-server:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: nacos
+      NACOS_GROUP: DEFAULT_GROUP
 
   pet-service:
     build: ./pet-service
     container_name: pet-service
-    restart: always
+    restart: no
     depends_on:
-      - mysql
-      - nacos-server
+      mysql:
+        condition: service_healthy
+      nacos-server:
+        condition: service_healthy
     ports:
       - "8082:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pet_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_pet?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root123456
-      NACOS_ADDR: nacos-server:8848
+      NACOS_SERVER_ADDR: nacos-server:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: nacos
+      NACOS_GROUP: DEFAULT_GROUP
 
   appointment-service:
     build: ./appointment-service
     container_name: appointment-service
-    restart: always
+    restart: no
     depends_on:
-      - mysql
-      - nacos-server
+      mysql:
+        condition: service_healthy
+      nacos-server:
+        condition: service_healthy
     ports:
       - "8083:8083"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/appointment_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_appointment?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root123456
-      NACOS_ADDR: nacos-server:8848
+      NACOS_SERVER_ADDR: nacos-server:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: nacos
+      NACOS_GROUP: DEFAULT_GROUP
 
 volumes:
   mysql-data:
+  nacos-data:

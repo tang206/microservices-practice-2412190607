@@ -15,4 +15,9 @@ public class PetServiceImpl implements PetService {
     public void addPet(Pet pet) {
         petMapper.insert(pet);
     }
+
+    @Override
+    public Pet getPetById(Long id) {
+        return petMapper.selectById(id);
+    }
 }

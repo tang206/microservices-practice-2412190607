@@ -1,0 +1,1985 @@
+===== ./.env =====
+DB_ROOT_PASSWORD=root123456
+DB_NAME=pethospital
+DB_USER=petuser
+DB_PASSWORD=pet123456
+===== ./.env.example =====
+<<<<<<< HEAD
+DB_ROOT_PASSWORD=root123456
+DB_NAME=pethospital
+DB_USER=petuser
+=======
+DB_ROOT_PASSWORD=root123456
+DB_NAME=pethospital
+DB_USER=petuser
+>>>>>>> 241b84458a3a30ce3253ebaa13aa918cc183a8b6
+DB_PASSWORD=pet123456
+===== ./README.md =====
+# microservices-practice-2412190607
+课程：微服务实践
+姓名：唐飞宇
+学号：2412190607
+用途：微服务课程作业仓库，存放每周作业文档与代码
+
+# 宠物医院管理系统
+
+## 项目目标和适用场景
+### 项目目标
+打造面向中小型社区宠物门诊的一体化数字化管理平台，解决传统诊所依靠纸质台账人工管理带来的预约冲突、病历丢失、库存不准、营收统计困难等痛点，实现预约、诊疗、处方、收费、库存、数据统计全流程线上化。项目采用**先单体、后微服务**的开发路线，用于完成本学期微服务架构课程实践。
+
+### 适用场景
+适用于单门店社区宠物诊所，支持宠物主人线上预约就诊，医生完成诊疗病历与处方开具，前台进行预约审核、排班管理、收费结算、药品库存管理与门诊经营数据统计。
+
+## 主要用户角色、功能模块与系统能力
+### 1. 宠物主人
+注册登录，维护个人信息与多只宠物档案；浏览医生信息、值班时段，提交就诊预约；查看就医病历、复诊记录，查询缴费账单与历史消费记录。
+
+### 2. 兽医医生
+维护个人执业资料；查看当日预约列表；接诊时查阅宠物档案与历史病历辅助复诊；填写诊断信息，开具药品、检查项目处方。
+
+### 3. 前台管理员
+审核预约申请，自动校验医生时段，避免预约冲突；管理客户与宠物档案，配置医生可接诊时段；收费结算、药品出入库管理、库存余量监控；统计门诊订单量、接诊数量、营收总额等运营数据。
+
+### 系统整体功能结构
+```mermaid
+flowchart TD
+    A[宠物医院管理系统]-->B[用户&宠物档案模块]
+    A-->C[医生排班与预约模块]
+    A-->D[病历处方模块]
+    A-->E[药品库存模块]
+    A-->F[收费账单模块]
+    A-->G[门诊数据统计模块]
+
+    B-->B1[用户注册登录、权限控制]
+    B-->B2[个人信息维护]
+    B-->B3[宠物档案管理/疫苗/病史记录]
+
+    C-->C1[医生信息/值班时段配置]
+    C-->C2[线上预约提交]
+    C-->C3[预约审核/时段冲突校验]
+    C-->C4[预约状态管理与查询]
+
+    D-->D1[新建诊疗病历]
+    D-->D2[诊断方案录入]
+    D-->D3[历史病历复诊查询]
+    D-->D4[处方开具与存档]
+
+    E-->E1[药品信息分类维护]
+    E-->E2[药品出入库登记]
+    E-->E3[库存查询/缺货预警]
+    E-->E4[取药与消耗记录]
+
+    F-->F1[处方自动生成账单]
+    F-->F2[收费结算]
+    F-->F3[账单与缴费记录持久化]
+
+    G-->G1[日/月接诊、预约量统计]
+    G-->G2[门诊营收数据统计可视化]
+```
+
+## 各模块详细功能
+
+### 1.用户 & 宠物档案模块
+用户注册、登录、身份权限控制；个人信息维护；宠物档案新增、编辑、删除，记录宠物品种、年龄、疫苗记录、既往病史。
+### 2.医生排班与预约模块
+医生基础信息维护；医生值班时段配置；宠物主人线上预约提交；前台预约审核；预约时段冲突校验；预约记录查询与状态变更。
+### 3.病历处方模块
+新建就诊病历；录入病情诊断、治疗方案；历史病历查询，支持复诊查阅；处方开具，添加药品、化验检查项目；处方存档管理。
+### 4.药品库存模块
+药品基础信息分类维护；药品入库、出库登记；库存余量查询；库存不足预警；取药登记、药品消耗记录。
+### 5.收费账单模块
+依据处方自动生成就诊账单；就诊收费结算；账单持久化保存；历史缴费记录、账单详情查询。
+### 6.门诊数据统计模块
+统计每日 / 月度接诊订单、预约量、门诊总收入；基础经营数据可视化查询。
+
+## 核心功能完整流程
+```mermaid
+flowchart LR
+    A[宠物主人登录系统] --> B[维护宠物档案，查看医生值班信息]
+    B --> C[提交就诊预约申请]
+    C --> D[前台审核预约，校验医生时段冲突]
+    D -->|审核通过| E[预约生效，加入医生排班]
+    D -->|审核驳回| Z[预约结束，用户重新预约]
+    E --> F[就诊当日，医生查看当日预约列表]
+    F --> G[医生接诊，调取宠物档案与历史病历]
+    G --> H[填写诊断病历，开具药品/检查处方]
+    H --> I[前台根据处方生成就诊账单]
+    I --> J[宠物主人完成缴费]
+    J --> K[系统扣减药品库存，前台登记取药]
+    K --> L[病历归档，数据纳入门诊统计]
+```
+
+## 当前项目范围和暂不实现的内容
+
+### 当前项目实现范围：
+多角色权限管理、宠物档案管理、医生排班、在线预约与预约冲突校验、病历处方管理、药品库存管控、收费账单结算、缴费记录查询、门诊经营数据统计。
+### 暂不实现内容：
+宠物住院护理模块、宠物商品线上商城、多分院连锁管理、远程视频问诊、第三方支付对接、短信消息推送。
+
+### 后续可扩展方向：认证、服务拆分、消息、事务、监控和部署
+认证授权：接入 JWT 实现统一身份认证，完善 RBAC 角色权限控制，隔离三类用户的访问权限。
+服务拆分：单体应用拆分为独立微服务，拆分为用户档案服务、预约排班服务、病历处方服务、药品库存服务、收费统计服务，服务独立开发部署。
+消息队列：引入消息队列，实现预约审核通知、库存不足告警等异步消息推送。
+事务控制：实现分布式事务，保障缴费和药品库存扣减的数据一致性，防止库存超扣、账目不一致。
+服务监控：接入服务监控组件，采集接口请求、异常、吞吐量指标，实现服务健康监控。
+容器部署：使用 Docker 打包各个微服务，完成容器化部署。
+
+## SpringBoot工程创建、启动与接口测试
+### 1. 项目说明
+本次基于宠物医院管理系统，搭建Spring Boot单体工程，引入Spring Web和Actuator组件，实现简单Web接口，并且完成单元测试验证项目上下文正常加载。
+
+### 2. 工程启动与接口访问
+#### 启动命令
+./mvnw.cmd spring-boot:run
+项目启动成功，监听 8080 端口。
+
+#### 接口 1：GET /api/hello
+浏览器访问地址：http://localhost:8080/api/hello
+返回内容：Pet Hospital Management System Running
+#### 接口 2：GET /actuator/health
+浏览器访问地址：http://localhost:8080/actuator/health
+返回 JSON:{"groups":["liveness","readiness"],"status":"UP"}
+#### 单元测试命令
+./mvnw.cmd test
+
+### 当前尚未实现的业务能力
+预约管理、宠物档案、病历处方、药品库存、收费账单、门诊数据统计等业务模块暂未开发，仅完成基础 Web 与健康检查接口。
+
+
+## Docker 容器化部署与 Compose 编排
+### 1. 部署说明
+使用 Docker 多阶段构建打包 SpringBoot 应用镜像，通过 docker-compose 编排应用服务与 MySQL 数据库，实现一键启动整套环境，数据持久化到 MySQL 容器。
+文件说明
+Dockerfile：应用镜像构建脚本
+compose.yaml：服务编排配置，包含 pet-hospital 应用、mysql 数据库
+.dockerignore：构建忽略文件
+### 2. 构建与启停命令
+```bash
+# 构建镜像并启动服务
+docker compose up -d --build
+# 查看日志
+docker compose logs -f
+# 停止服务
+docker compose down
+```
+
+### 3. 业务接口验证流程
+项目未引入 Actuator 健康检查组件，使用GET /api/pets作为连通验证接口，验证服务是否正常运行。
+测试顺序：连通校验 → 创建宠物 → 创建就诊记录 → 查询就诊记录。
+```bash
+# 连通验证
+curl http://localhost:8080/api/pets
+
+# 创建宠物档案
+curl -X POST -H "Content-Type: application/json" -d '{
+  "name":"旺财",
+  "birthDate":"2024-05-01"
+}' http://localhost:8080/api/pets
+
+# 创建就诊记录
+curl -X POST -H "Content-Type: application/json" -d '{
+  "petId":1,
+  "visitDate":"2026-10-24",
+  "description":"感冒就诊"
+}' http://localhost:8080/api/visits
+
+# 查询该宠物全部就诊记录
+curl http://localhost:8080/api/visits/pet/1
+```
+验证结果：接口调用成功，数据存入 MySQL，重启容器后数据不丢失，持久化生效。
+
+===== ./compose.yaml =====
+services:
+  mysql:
+    image: docker.1ms.run/mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pet-net
+
+  app:
+    build:
+      context: ./monolith
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - pet-net
+
+volumes:
+  mysql-data:
+
+networks:
+
+services:
+
+  mysql:
+    image: docker.1ms.run/mysql:8.4.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pet-net
+
+  app:
+    build:
+      context: ./monolith
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - pet-net
+
+volumes:
+  mysql-data:
+
+networks:
+>>>>>>> 241b84458a3a30ce3253ebaa13aa918cc183a8b6
+  pet-net:
+===== ./docs/database.md =====
+# 数据库设计
+业务共2张表：pet 宠物表，visit 就诊记录表。
+一对多关系：一个宠物可以有多条就诊记录，visit.pet_id 外键关联 pet.id。
+
+## pet 宠物表
+|字段|类型|约束|说明|
+| ---- | ---- | ---- | ---- |
+|id|bigint|主键，自增|宠物唯一编号|
+|name|varchar(50)|非空|宠物名字|
+|birth_date|varchar(20)| |出生日期|
+|pet_type|varchar(30)| |宠物种类|
+
+## visit 就诊记录表
+|字段|类型|约束|说明|
+| ---- | ---- | ---- | ---- |
+|id|bigint|主键，自增|就诊记录编号|
+|pet_id|bigint|外键，非空|关联宠物id|
+|description|varchar(200)| |就诊描述|
+|visit_date|varchar(20)| |就诊日期|
+
+### 约束说明
+1. pet.id 主键自增
+2. visit.id 主键自增
+3. visit.pet_id 引用pet表主键，不能引用不存在宠物id
+
+===== ./docs/homework/week-01/index.md =====
+# Week 01 作业：环境检查
+## 1. 环境版本输出
+### java --version
+openjdk 26.0.2 2026-07-21
+OpenJDK Runtime Environment (build 26.0.2+10-2-26.04.2-Ubuntu)
+OpenJDK 64-Bit Server VM (build 26.0.2+10-2-26.04.2-Ubuntu, mixed mode, sharing)
+
+### mvn --version
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: /opt/maven
+Java version: 26.0.2, vendor: Ubuntu, runtime: /usr/lib/jvm/java-26-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "6.18.33.2-microsoft-standard-wsl2", arch: "amd64", family: "unix"
+
+### git --version
+git version 2.53.0
+
+### docker version
+Client: Docker Engine - Community
+ Version:           29.8.1
+ API version:       1.56
+ Go version:        go1.26.8
+ Git commit:        4a63305
+ Built:             Tue Sep 15 16:25:42 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.8.1
+  API version:      1.56 (minimum version 1.40)
+  Go version:       go1.26.8
+  Git commit:       464cd50
+  Built:            Tue Sep 15 16:25:42 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.3.5
+  GitCommit:        1294c24a7da8e5a793ed378161673abe94118892
+ runc:
+  Version:          1.5.1
+  GitCommit:        v1.5.1-0-g8f2685a4
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+  
+### docker compose version
+Docker Compose version v5.5.1
+
+## 2. 问题记录
+本次环境安装无报错，所有工具均可正常执行
+## 概念回答
+1. **什么是微服务架构？**
+微服务架构是将大型软件应用拆分为若干个小型、自治的独立服务。每个服务聚焦单一业务能力，独立开发、独立打包部署，服务之间通过网络接口进行通信，各个服务可以独立伸缩、独立迭代更新。
+
+2. **微服务和单体架构的主要区别是什么？**
+单体架构将全部业务代码放在同一个工程，统一打包，整体部署；任何小修改都需要全量发布，扩容需要整体扩容。微服务架构按业务拆分成多个独立项目，服务独立部署，可单独升级、单独扩容；代价是引入分布式网络、服务治理等额外复杂度。
+
+3. **为什么本课程先实现单体系统，再逐步拆分为微服务？**
+先开发单体系统可以快速落地完整业务，快速验证业务逻辑，避开分布式带来的大量复杂问题。等业务模型清晰之后再做微服务拆分，更容易合理划分服务边界，直观感受单体架构存在的缺陷，理解微服务的价值与适用场景。
+
+4. **为什么作业需要提供可重复运行的测试或验证脚本？**
+可重复运行脚本能够自动化验证程序功能，不受人工操作、环境差异影响，方便反复回归测试；同时便于老师快速复现项目运行效果，保证作业结果可验证，提升项目交付规范性。
+
+===== ./docs/homework/week-02/index.md =====
+# Week 02 项目选题
+
+## 1. 项目名称
+宠物医院管理系统
+
+## 2. 要解决的实际问题和业务背景
+国内宠物经济持续增长，家庭养宠数量不断上升，社区中小型宠物门诊的诊疗需求持续增加。但这类小型诊所普遍信息化水平偏低，长期依靠纸质登记、人工台账、Excel表格管理日常业务。人工操作容易引发预约时段冲突、手写病历丢失导致复诊缺少参考、药品库存数量不准、收费账目核对困难、门诊营收数据统计耗时费力等一系列问题，亟需一套轻量化数字化系统规范从预约、诊疗、开方到收费统计的完整业务流程。
+
+## 3. 主要目标用户及其需求
+1. **宠物主人**：注册登录后管理个人信息与多只宠物档案，浏览医生资料与值班时段，在线提交就诊预约；随时查看就医病历、复诊记录，查询历史缴费账单。
+2. **兽医医生**：维护个人执业信息，查看每日预约清单；接诊时调取宠物档案和过往病历，辅助复诊判断，填写诊断内容，开具药品、检查项目处方。
+3. **前台管理员**：审核预约申请，校验医生时段避免预约冲突；管理客户与宠物信息，配置医生可接诊时段；完成收费结算、药品库存管理，统计门诊订单量、营收等运营数据。
+
+## 4. 选择该题目的原因
+一方面我本身喜爱宠物，对宠物医疗场景比较感兴趣，做项目时更有动力深入打磨功能。另一方面该项目是真实落地的业务场景，三类角色职责边界清晰，包含预约冲突校验、处方管理、缴费与库存扣减事务、业务数据统计等典型开发场景，便于练习业务建模、角色权限、事务控制等基础开发能力。业务模块天然具备独立拆分的特性，适合先单体开发再改造为微服务，能够覆盖数据库设计、身份认证、消息队列、服务监控、容器部署等本学期课程学习内容。
+
+## 5. 项目的初步边界，以及适合后续课程逐步演进的理由
+项目范围限定为单门店宠物门诊业务，暂不实现住院护理、宠物线上商城、多分院连锁、远程视频问诊功能。各业务模块可拆分为用户档案、预约排班、病历处方、药品库存、收费统计等独立服务。可以先搭建单体SpringBoot应用快速实现完整业务闭环，后续逐步拆分为微服务，循序渐进完成数据库设计、权限认证、消息队列、事务控制、服务监控、容器部署等课程实验，业务复杂度适中，便于分阶段迭代开发。
+
+# 功能规划
+## 本周完成内容
+1. 搭建GitHub项目仓库，创建根目录README.md文档。
+2. 在README.md中完成项目基础信息编写，定义3类用户角色：宠物主人、兽医医生、前台管理员。
+3. 划分系统六大功能模块：用户&宠物档案模块、医生排班与预约模块、病历处方模块、药品库存模块、收费账单模块、门诊数据统计模块。
+4. 使用Mermaid绘制两张流程图：系统功能结构图、完整业务流转流程图，嵌入README并调试，保证GitHub正常渲染。
+5. 梳理业务主线：宠物主人预约就诊、医生接诊开处方、前台收费扣库存、病历归档统计的完整业务流程。
+
+## 后续计划
+1. 项目开发：先单体版本实现基础业务，后续拆分为微服务。
+2. 新增认证模块，实现用户登录鉴权、权限隔离。
+3. 增加消息通知，预约状态变更推送提醒用户。
+4. 引入事务保证收费、库存扣减的数据一致性。
+5. 增加服务监控，部署上线。
+
+## 当前项目范围与暂不实现内容
+- 当前范围：宠物档案管理、预约审核、病历处方、药品库存、收费结算、基础门诊数据统计。
+- 暂不实现：在线支付对接、短信推送、复杂报表大屏、多院区管理。
+
+===== ./docs/homework/week-03/index.md =====
+# Week03 作业计划
+## 选题衔接
+沿用宠物医院管理系统，本周搭建基础SpringBoot单体工程，不开发业务功能。
+## 本周实现范围
+1. 在仓库根目录新建 monolith 文件夹，存放Maven SpringBoot工程
+2. 使用Spring Initializr创建工程：Java25，SpringBoot4.0.x，Maven，包名com.zjgsu.tfy
+3. 配置application.yml，端口8080
+4. 编写基础启动类，增加健康检查和验证用GET接口
+5. 编写基础启动测试，保证`./mvnw spring-boot:run`和`./mvnw test`可正常执行
+6. 截图保存命令运行结果，提交代码到GitHub仓库
+
+# Week03 SpringBoot工程创建、启动与接口测试
+## 1. 项目说明
+本次基于宠物医院管理系统，搭建Spring Boot单体工程，引入Spring Web和Actuator组件，实现简单Web接口，并且完成单元测试验证项目上下文正常加载。
+
+## 2. 工程启动与接口访问
+### 启动命令
+./mvnw.cmd spring-boot:run
+项目启动成功，监听 8080 端口。
+
+### 接口 1：GET /api/hello
+浏览器访问地址：http://localhost:8080/api/hello
+返回内容：Pet Hospital Management System Running
+### 接口 2：GET /actuator/health
+浏览器访问地址：http://localhost:8080/actuator/health
+返回 JSON：{"groups":["liveness","readiness"],"status":"UP"}
+
+### 单元测试
+执行测试命令./mvnw.cmd test
+使用@SpringBootTest编写上下文加载测试，验证 Spring 容器正常启动。
+测试结果：Tests run: 1, Failures: 0, Errors: 0，BUILD SUCCESS。
+
+===== ./docs/homework/week-05/index.md =====
+# Week05 作业：Dockerfile 镜像构建与Docker Compose编排
+项目：Pet Hospital 宠物医院单体后端 monolith 应用
+
+## 第一部分 Dockerfile 与镜像构建
+### 1.项目说明
+本项目是基于SpringBoot开发的宠物医院就诊记录管理单体项目。本部分编写多阶段Dockerfile，构建阶段使用Maven镜像完成源码编译打包，运行阶段使用轻量JRE镜像运行Jar包，无需宿主机预先安装Maven与Java环境。
+
+### 2.文件位置
+`monolith/Dockerfile`：多阶段构建脚本
+`monolith/.dockerignore`：构建忽略清单
+
+### 3.镜像构建命令
+在仓库根目录执行：
+```bash
+docker build -t pet-hospital:week05 ./monolith
+```
+
+### 4.多阶段构建作用
+构建阶段拉取 Maven 镜像，下载依赖、编译源码、打包生成可执行 jar；运行阶段仅复制打好的 jar 到 JRE 镜像，丢弃编译工具与缓存依赖，最终镜像体积更小、攻击面更少，环境统一，可直接运行。
+
+### 5.验证命令
+查看本地镜像：
+```bash
+docker images | grep pet-hospital
+```
+临时启动容器测试：
+```bash
+docker run --rm -p 8080:8080 pet-hospital:week05
+```
+
+### 6.结果
+镜像构建成功，镜像标签：pet-hospital:week05，容器启动后服务端口正常监听，接口可以正常访问。
+
+## 第二部分 Docker Compose 多服务编排
+
+### 1.文件位置
+仓库根目录compose.yaml：服务编排配置文件
+仓库根目录.env.example：环境变量模板文件，提交至 Git
+仓库根目录.env：本地自用配置文件，加入.gitignore不提交
+仓库根目录.gitignore：忽略本地敏感配置文件
+
+### 2.配置说明
+mysql 服务使用 docker.1ms.run/mysql:8.4.11 镜像，使用命名卷 mysql-data 持久化数据库数据。
+MySQL 配置健康检查，app 服务设置依赖等待数据库健康检测通过后才启动应用。
+app 构建上下文为 ./monolith，复用第一部分编写的 Dockerfile。
+app 与 mysql 加入同一个自定义网络，应用直接使用服务名mysql作为数据库连接地址。
+端口映射：8080 对外暴露，用于访问 SpringBoot 后端接口。
+数据库连接地址、账号密码全部通过环境变量注入，不在配置文件硬编码密码。
+
+### 3.操作步骤
+复制环境模板生成本地配置文件：
+```bash
+cp .env.example .env
+```
+在仓库根目录执行启动命令：
+```bash
+docker compose up -d --build
+```
+build 参数自动重新构建 app 镜像，保证代码更新生效。
+3. 查看容器运行状态
+```bash
+docker compose ps
+```
+预期结果：mysql 和 app 两个容器状态为 Up，mysql 状态标记 healthy。
+4. 查看应用日志
+```bash
+docker compose logs -f app
+```
+接口测试
+```bash
+curl http://localhost:8080/api/visits/pet/1
+```
+### 4.运行结果
+执行启动命令后，mysql 容器优先启动，完成数据库初始化，健康检查通过；随后 app 容器启动，SpringBoot 应用成功连接 MySQL，服务正常监听 8080 端口，接口请求正常，返回空数组代表服务连通，当前数据库暂无对应就诊记录。
+
+## 第三部分 个人业务API验证
+本环节在容器化部署环境下验证业务接口，完成一次创建与一次查询的业务流程。项目未引入actuator依赖，使用GET /api/pets作为连通验证接口，证明服务正常运行。
+
+### 1.连通验证接口
+请求地址：GET http://localhost:8080/api/pets
+请求命令
+```bash
+curl http://localhost:8080/api/pets
+```
+结果：返回宠物列表数组，验证应用服务正常连通。
+
+### 2.创建宠物（POST）
+请求地址：POST http://localhost:8080/api/pets
+请求命令
+```bash
+curl -X POST -H "Content-Type: application/json" -d '{
+  "name":"旺财",
+  "birthDate":"2024-05-01"
+}' http://localhost:8080/api/pets
+```
+结果：成功新增宠物，得到宠物 id 为 1。
+
+### 3.创建就诊记录（POST）
+请求地址：POST http://localhost:8080/api/visits
+请求命令
+```bash
+curl -X POST -H "Content-Type: application/json" -d '{
+  "petId":1,
+  "visitDate":"2026-10-24",
+  "description":"感冒就诊"
+}' http://localhost:8080/api/visits
+```
+结果：向数据库插入一条就诊记录。
+
+### 4.查询宠物就诊记录（GET）
+请求地址：GET http://localhost:8080/api/visits/pet/1
+请求命令
+```bash
+curl http://localhost:8080/api/visits/pet/1
+```
+结果：成功读取刚才创建的就诊数据，验证 MySQL 数据持久化、容器接口调用正常。
+
+## 第四部分 数据持久化验证
+
+### 1.验证目标
+验证MySQL挂载命名数据卷，容器销毁重建之后业务数据不会丢失，本次不使用docker compose down -v，防止删除持久化数据卷。
+
+### 2.验证流程
+1. 前置操作：调用接口创建宠物档案和就诊记录，执行查询并记录返回结果。
+```bash
+curl http://localhost:8080/api/visits/pet/1
+```
+停止容器，保留数据卷
+```bash
+docker compose down
+```
+重新编排启动整套服务
+```bash
+docker compose up -d
+```
+等待服务启动完成，再次执行查询
+```bash
+curl http://localhost:8080/api/visits/pet/1
+```
+
+2. 验证结论
+重建容器之后查询结果和重建前完全一致，记录 ID、就诊信息没有变化。MySQL 数据保存在宿主机的命名数据卷中，容器删除不会删除卷内数据，完成持久化验证。
+
+===== ./docs/homework/week-06/index.md =====
+# Week06 微服务拆分实验
+## 实验内容
+完成宠物医院管理系统单体应用的微服务领域拆分，按照领域边界拆分为至少3个独立微服务，遵循微服务数据隔离规范。
+
+## 实现思路
+以领域驱动思想划分边界，拆分为用户服务、宠物档案服务、预约就诊服务。每个服务使用独立数据库，只维护自身业务数据。服务之间只存储对方ID，通过HTTP接口获取外部数据，不创建跨库外键，避免服务强耦合。
+
+## 服务拆分说明
+拆分后的三个微服务：
+1. user-service 端口8081，管理用户账号信息
+2. pet-service 端口8082，维护宠物档案资料
+3. appointment-service 端口8083，处理预约和病历
+
+预约服务在新增预约、查询预约详情时，远程调用用户服务和宠物服务接口校验、拉取信息；用户服务和宠物服务之间不直接互相调用。
+
+## 关键结论
+本次拆分实现业务解耦，各服务可以独立迭代部署。数据隔离降低数据库层面耦合，符合微服务设计要求。
+
+===== ./docs/homework/week‑04/index.md =====
+# Week04 作业报告
+
+## 1. 业务建模
+### 1.1 业务流程
+为宠物新增就诊记录：
+1. 系统中已存在宠物信息
+2. 提交就诊信息（宠物id、就诊时间、就诊描述）
+3. Service校验该petId对应的宠物是否存在
+4. 宠物存在，则保存就诊记录；不存在抛出异常，拒绝生成就诊记录
+5. 支持根据宠物id，查询该宠物全部就诊历史记录
+
+### 1.2 实体与关系
+- Pet：宠物，id、宠物名字、出生日期、宠物类型
+- Visit：就诊记录，id、petId、就诊时间visitTime、就诊描述description
+
+关系：**一对多**，一只Pet可以有多条Visit；Visit使用petId引用宠物，不直接持有Pet对象。
+
+### 1.3 Service业务规则
+> 业务规则写在Service层，不在Controller。
+创建就诊记录的时候，校验传入的petId，若找不到对应Pet，抛出`ResourceNotFoundException`，不生成就诊记录。
+
+## 2. 单体应用实现
+### 实现思路
+定义Pet与Visit实体模型，编写内存版Repository，使用HashMap模拟数据库存储，实现基础增删查询。在Service层实现业务校验逻辑，编写JUnit5单元测试，验证新增就诊记录时宠物不存在抛出异常、正常新增就诊、按宠物ID查询就诊记录等业务场景。
+基于 Spring Web 开发 REST 接口，采用 DTO 封装前端请求入参，分离请求对象与数据库实体。编写 PetController、VisitController，提供宠物与就诊记录的新增、查询接口，统一返回ResponseEntity包装结果。Service 层保持原有业务校验逻辑不变。
+### 核心代码要点
+1. 模型类Pet、Visit，定义对应属性与get/set方法
+2. 内存Repository（InMemoryPetRepository、InMemoryVisitRepository），基于HashMap实现CRUD
+3. PetService、VisitService实现业务逻辑，业务校验放置于Service层
+4. 单元测试类，覆盖正常新增、宠物不存在异常、查询就诊记录等测试用例
+
+### 运行单元测试命令
+mvn test
+验证结果
+执行mvn test，全部单元测试用例通过，证明业务逻辑符合需求。
+
+### 接口清单
+POST /api/pets：新建宠物，接收 PetCreateDTO
+GET /api/pets：查询全部宠物
+GET /api/pets/{id}：根据 ID 查询单条宠物，不存在返回 404
+POST /api/visits：新建就诊记录，接收 VisitCreateDTO，service 校验 petId 是否存在
+GET /api/visits：查询全部就诊记录
+GET /api/visits/pet/{petId}：根据宠物 ID 查询该宠物所有就诊记录
+
+### curl 测试命令
+```bash
+#创建宠物
+curl -X POST -H "Content-Type:application/json" -d '{"name":"旺财","petType":"DOG","birthDate":"2024-01-01"}' http://localhost:8080/api/pets
+#查询全部宠物
+curl http://localhost:8080/api/pets
+#根据id查询宠物
+curl http://localhost:8080/api/pets/1
+#创建就诊记录
+curl -X POST -H "Content-Type:application/json" -d '{"petId":1,"description":"犬瘟筛查","visitDate":"2026-10-10"}' http://localhost:8080/api/visits
+#查询全部就诊记录
+curl http://localhost:8080/api/visits
+#根据宠物id查询就诊记录
+curl http://localhost:8080/api/visits/pet/1
+```
+### 验证结果
+启动 SpringBoot 项目，执行 curl 命令调用接口，可正常完成新增与查询；传入不存在 petId 新增就诊记录，服务抛出 ResourceNotFoundException，接口返回异常
+
+## 3.数据库持久化
+### 实现思路
+替换内存仓储，接入 MySQL，使用 Spring Data JPA 实现持久化。Pet、Visit 实体增加 JPA 持久化注解，Repository 继承 JpaRepository。使用 data.sql 预置测试数据，DTO 继续承载 API 请求，保留原有 Service 业务校验逻辑。设计 pet 与 visit 一对多关系，visit 通过 pet_id 外键关联 pet。
+### 配置信息
+application.yml
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/pet_hospital?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  sql:
+    init:
+      mode: always
+```
+本地 MySQL 执行建库语句
+```sql
+CREATE DATABASE pet_hospital DEFAULT CHARACTER SET utf8mb4;
+```
+### 运行步骤
+本地启动 MySQL，执行 SQL 创建 pet_hospital 数据库
+修改 application.yml 的数据库账号密码
+启动项目，自动执行 data.sql 加载预置测试数据
+```bash
+mvn spring-boot:run
+```
+使用 curl 调用接口读写数据，数据持久存入 MySQL
+### 验证结果
+调用接口新增数据后，在 MySQL 客户端执行select * from pet;、select * from visit;，可查询到写入数据。新增就诊记录时，传入不存在 petId 会抛出 ResourceNotFoundException，业务校验生效。
+
+curl -X POST -H "Content-Type:application/json" -d '{"petId":999,"description":"体检","visitDate":"2026-10-13"}' http://localhost:8080/api/visits
+## 运行结果
+1.创建宠物接口返回带自增 id 的宠物 JSON 对象。
+2.根据 id 查询宠物接口返回对应宠物信息。
+3.创建就诊记录成功时返回就诊记录；宠物不存在则返回业务异常提示。
+4.查询宠物就诊记录返回该宠物所有就诊记录数组。
+
+## 4. 测试与验证
+### 实现思路
+分三层完成测试：Repository层验证数据库读写；Service层验证业务规则，重点校验新增就诊记录时宠物不存在抛出异常；API层验证正常请求与错误请求响应。使用H2内存数据库用于自动化测试，执行测试命令自动加载测试数据，测试可重复执行。
+
+### 运行命令
+进入monolith目录执行：
+```bash
+./mvnw test
+```
+### 测试用例
+Repository 测试：测试 Pet、Visit 的保存与查询，验证数据库读写正常。
+Service 业务测试：成功新增就诊记录；使用不存在 petId 新增就诊，捕获 ResourceNotFoundException。
+API 接口测试：调用 POST、GET 接口验证正常返回；传入无效 petId，接口返回对应错误响应。
+### 验证结果
+执行./mvnw test，所有测试用例全部通过。Repository 可正常读写数据，Service 业务校验生效，API 能够正确返回成功结果与异常响应，每次运行自动准备测试数据，测试可重复执行。
+
+===== ./docs/microservices-design.md =====
+# 宠物医院系统微服务拆分设计
+## 拆分总览
+将原有单体宠物医院管理系统拆分为3个微服务：
+1.user-service 用户服务
+2.pet-service 宠物档案服务
+3.appointment-service 预约就诊服务
+
+设计约束：每个服务拥有独立数据库，仅读写自身库中的数据表。跨服务关联只存储对方业务ID，通过HTTP API拉取其他服务数据，不建立跨数据库外键。
+
+## 各服务详细定义
+### user-service 用户服务
+服务端口：8081
+独立数据库：db_user
+数据表：t_user
+核心职责：用户注册登录、宠物主人信息维护、账号基础管理
+
+### pet-service 宠物档案服务
+服务端口：8082
+独立数据库：db_pet
+数据表：t_pet
+核心职责：宠物档案新增、信息修改与查询；存储userId关联用户
+
+### appointment-service 预约就诊服务
+服务端口：8083
+独立数据库：db_appointment
+数据表：t_appointment、t_medical_record
+核心职责：预约提交、病历记录管理；存储userId、petId，需要用户和宠物信息时调用外部服务接口
+
+## 服务调用关系
+1. 创建预约时，appointment-service 调用 user-service 校验用户，调用 pet-service 校验宠物档案
+2. 查询预约详情时，appointment-service 根据保存的ID，远程获取用户名称、宠物信息用于展示
+3. user-service 和 pet-service 之间不存在直接调用
+
+## 架构图
+```mermaid
+flowchart LR
+    Client[前端客户端] --> A[appointment-service:8083]
+    A --> B[user-service:8081]
+    A --> C[pet-service:8082]
+
+    B --> DB1[(db_user)]
+    C --> DB2[(db_pet)]
+    A --> DB3[(db_appointment)]
+```
+
+## 设计结论
+按照业务领域边界完成服务解耦，三个服务独立部署、数据隔离。跨服务交互依靠接口调用，避免紧耦合，满足微服务拆分规范。
+
+===== ./docs/project-proposal.md =====
+# 项目提案：宠物医院管理系统
+## 项目名称
+宠物医院管理系统
+## 目标用户
+宠物主人、医院医生、前台工作人员
+## 优先实现业务场景
+宠物主人线上提交就诊预约，前台审核预约，医生查看预约信息，完成基础就诊建档。
+## 两个核心模型
+1. Pet（宠物模型）：记录宠物名称、品种、年龄、疫苗、病史，关联宠物主人
+2. Appointment（预约模型）：记录预约时间、宠物信息、接诊医生、预约状态
+
+## 业务建模
+### 核心业务流程
+为宠物新增就诊记录，校验宠物合法性，保存就诊记录；支持根据宠物编号查询全部就诊记录。
+
+### 业务实体及关系
+实体 Pet（宠物）、Visit（就诊记录）。
+Pet 与 Visit 是一对多关系：单只宠物可以拥有多条就诊记录，一条就诊记录只归属一只宠物，Visit 通过 petId 关联 Pet。
+
+### Service业务校验规则
+新建就诊记录时，必须校验petId对应的宠物是否存在。宠物不存在则抛出ResourceNotFoundException，禁止创建就诊记录。
+
+===== ./monolith/Dockerfile =====
+<<<<<<< HEAD
+FROM docker.1ms.run/maven:3.9-eclipse-temurin-17 AS builder
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+FROM docker.1ms.run/eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=builder /app/target/pet-hospital-tfy-0.0.1-SNAPSHOT.jar app.jar
+=======
+FROM docker.1ms.run/maven:3.9-eclipse-temurin-17 AS builder
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+FROM docker.1ms.run/eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=builder /app/target/pet-hospital-tfy-0.0.1-SNAPSHOT.jar app.jar
+>>>>>>> 241b84458a3a30ce3253ebaa13aa918cc183a8b6
+ENTRYPOINT ["java","-jar","app.jar"]
+===== ./monolith/pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.1.3</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.zjgsu</groupId>
+    <artifactId>pet-hospital-tfy</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>pet-hospital-tfy</name>
+    <description>Pet Hospital Monolith</description>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+===== ./monolith/src/main/java/com/zjgsu/tfy/GlobalExceptionHandler.java =====
+package com.zjgsu.tfy;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    // 通用异常捕获
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
+        return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
+    // 兜底捕获所有异常
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleAllException(Exception e) {
+        return new ResponseEntity<>("服务器内部错误", HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/PetHospitalApplication.java =====
+package com.zjgsu.tfy;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class PetHospitalApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(PetHospitalApplication.class, args);
+    }
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/controller/PetController.java =====
+package com.zjgsu.tfy.controller;
+
+import com.zjgsu.tfy.dto.PetCreateDTO;
+import com.zjgsu.tfy.model.Pet;
+import com.zjgsu.tfy.service.PetService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/pets")
+public class PetController {
+    private final PetService petService;
+
+    public PetController(PetService petService) {
+        this.petService = petService;
+    }
+
+    @PostMapping
+    public ResponseEntity<Pet> create(@RequestBody PetCreateDTO dto){
+        Pet saved = petService.createPet(dto);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Pet> getOne(@PathVariable Long id){
+        Optional<Pet> opt = petService.getPetById(id);
+        return opt.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Pet>> listAll(){
+        return ResponseEntity.ok(petService.findAllPets());
+    }
+
+    
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/controller/VisitController.java =====
+package com.zjgsu.tfy.controller;
+
+import com.zjgsu.tfy.dto.VisitCreateDTO;
+import com.zjgsu.tfy.model.Visit;
+import com.zjgsu.tfy.service.VisitService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/visits")
+public class VisitController {
+    private final VisitService visitService;
+
+    public VisitController(VisitService visitService) {
+        this.visitService = visitService;
+    }
+
+    @PostMapping
+    public ResponseEntity<Visit> create(@RequestBody VisitCreateDTO dto){
+        Visit saved = visitService.createVisit(dto);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);
+    }
+
+    // 新增：查询全部就诊记录
+    @GetMapping
+    public ResponseEntity<List<Visit>> listAllVisits(){
+        return ResponseEntity.ok(visitService.findAllVisits());
+    }
+
+    @GetMapping("/pet/{petId}")
+    public ResponseEntity<List<Visit>> getByPet(@PathVariable Long petId){
+        return ResponseEntity.ok(visitService.getVisitsByPetId(petId));
+    }
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/dto/PetCreateDTO.java =====
+package com.zjgsu.tfy.dto;
+
+public class PetCreateDTO {
+    private String name;
+    private String birthDate;
+    private String petType;
+
+    public String getName() {return name;}
+    public void setName(String name) {this.name = name;}
+    public String getBirthDate() {return birthDate;}
+    public void setBirthDate(String birthDate) {this.birthDate = birthDate;}
+    public String getPetType() {return petType;}
+    public void setPetType(String petType) {this.petType = petType;}
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/dto/VisitCreateDTO.java =====
+package com.zjgsu.tfy.dto;
+
+public class VisitCreateDTO {
+    private Long petId;
+    private String description;
+    private String visitDate;
+
+    public Long getPetId() {return petId;}
+    public void setPetId(Long petId) {this.petId = petId;}
+    public String getDescription() {return description;}
+    public void setDescription(String description) {this.description = description;}
+    public String getVisitDate() {return visitDate;}
+    public void setVisitDate(String visitDate) {this.visitDate = visitDate;}
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/model/Pet.java =====
+package com.zjgsu.tfy.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "pet")
+public class Pet {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    @Column(name = "birth_date")
+    private String birthDate;
+    @Column(name = "pet_type")
+    private String petType;
+
+    public Pet(){}
+
+    public Pet(Long id, String name, String birthDate, String petType) {
+        this.id = id;
+        this.name = name;
+        this.birthDate = birthDate;
+        this.petType = petType;
+    }
+
+    public Long getId() {return id;}
+    public void setId(Long id) {this.id = id;}
+    public String getName() {return name;}
+    public void setName(String name) {this.name = name;}
+    public String getBirthDate() {return birthDate;}
+    public void setBirthDate(String birthDate) {this.birthDate = birthDate;}
+    public String getPetType() {return petType;}
+    public void setPetType(String petType) {this.petType = petType;}
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/model/Visit.java =====
+package com.zjgsu.tfy.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "visit")
+public class Visit {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(name = "pet_id")
+    private Long petId;
+    private String description;
+    @Column(name = "visit_date")
+    private String visitDate;
+
+    public Visit(){}
+
+    public Visit(Long id, Long petId, String description, String visitDate) {
+        this.id = id;
+        this.petId = petId;
+        this.description = description;
+        this.visitDate = visitDate;
+    }
+
+    public Long getId() {return id;}
+    public void setId(Long id) {this.id = id;}
+    public Long getPetId() {return petId;}
+    public void setPetId(Long petId) {this.petId = petId;}
+    public String getDescription() {return description;}
+    public void setDescription(String description) {this.description = description;}
+    public String getVisitDate() {return visitDate;}
+    public void setVisitDate(String visitDate) {this.visitDate = visitDate;}
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/repository/PetRepository.java =====
+package com.zjgsu.tfy.repository;
+
+import com.zjgsu.tfy.model.Pet;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PetRepository extends JpaRepository<Pet,Long> {
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/repository/VisitRepository.java =====
+package com.zjgsu.tfy.repository;
+
+import com.zjgsu.tfy.model.Visit;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface VisitRepository extends JpaRepository<Visit,Long> {
+    List<Visit> findByPetId(Long petId);
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/service/PetService.java =====
+package com.zjgsu.tfy.service;
+
+import com.zjgsu.tfy.dto.PetCreateDTO;
+import com.zjgsu.tfy.model.Pet;
+import com.zjgsu.tfy.repository.PetRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class PetService {
+    private final PetRepository petRepository;
+
+    public PetService(PetRepository petRepository) {
+        this.petRepository = petRepository;
+    }
+
+    public Pet createPet(PetCreateDTO dto){
+        Pet pet = new Pet();
+        pet.setName(dto.getName());
+        pet.setBirthDate(dto.getBirthDate());
+        pet.setPetType(dto.getPetType());
+        return petRepository.save(pet);
+    }
+
+    public Optional<Pet> getPetById(Long id){
+        return petRepository.findById(id);
+    }
+
+    public List<Pet> findAllPets(){
+        return petRepository.findAll();
+    }
+}
+===== ./monolith/src/main/java/com/zjgsu/tfy/service/VisitService.java =====
+package com.zjgsu.tfy.service;
+
+import com.zjgsu.tfy.dto.VisitCreateDTO;
+import com.zjgsu.tfy.model.Visit;
+import com.zjgsu.tfy.repository.PetRepository;
+import com.zjgsu.tfy.repository.VisitRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class VisitService {
+    private final VisitRepository visitRepository;
+    private final PetRepository petRepository;
+
+    public VisitService(VisitRepository visitRepository, PetRepository petRepository) {
+        this.visitRepository = visitRepository;
+        this.petRepository = petRepository;
+    }
+
+    public Visit createVisit(VisitCreateDTO dto){
+        if(petRepository.findById(dto.getPetId()).isEmpty()){
+            throw new RuntimeException("该宠物不存在，无法添加就诊记录");
+        }
+        Visit visit = new Visit();
+        visit.setPetId(dto.getPetId());
+        visit.setDescription(dto.getDescription());
+        visit.setVisitDate(dto.getVisitDate());
+        return visitRepository.save(visit);
+    }
+
+    public List<Visit> getVisitsByPetId(Long petId){
+        return visitRepository.findByPetId(petId);
+    }
+
+    public List<Visit> findAllVisits(){
+        return visitRepository.findAll();
+    }
+}
+===== ./monolith/src/main/resources/application.yml =====
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+spring:
+  datasource:
+    url: jdbc:mysql://10.61.99.139:3306/pethospital?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: tang0110
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+===== ./monolith/src/main/resources/data.sql =====
+<<<<<<< HEAD
+INSERT INTO pet(name,birth_date,pet_type) VALUES('旺财','2023-05-01','dog');
+=======
+INSERT INTO pet(name,birth_date,pet_type) VALUES('旺财','2023-05-01','dog');
+>>>>>>> 241b84458a3a30ce3253ebaa13aa918cc183a8b6
+INSERT INTO visit(pet_id,description,visit_date) VALUES(1,'疫苗接种','2026-10-13');
+===== ./monolith/src/test/java/com/zjgsu/tfy/HelloController.java =====
+package com.zjgsu.tfy;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api")
+public class HelloController {
+    @GetMapping("/hello")
+    public String hello(){
+        return "宠物医院管理系统";
+    }
+}
+
+===== ./monolith/src/test/java/com/zjgsu/tfy/PetHospitalApplicationTests.java =====
+package com.zjgsu.tfy;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class PetHospitalApplicationTests {
+    @Test
+    void contextLoads() {
+    }
+}
+
+===== ./services/.env =====
+# Nacos鉴权
+NACOS_AUTH_IDENTITY_KEY=serverIdentity
+NACOS_AUTH_IDENTITY_VALUE=security
+NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789
+MYSQL_ROOT_PASSWORD=root123
+===== ./services/.env.example =====
+# Nacos鉴权配置
+NACOS_AUTH_IDENTITY_KEY=
+NACOS_AUTH_IDENTITY_VALUE=
+NACOS_AUTH_TOKEN=
+MYSQL_ROOT_PASSWORD=
+===== ./services/appointment-service/Dockerfile =====
+FROM docker.1ms.run/eclipse-temurin:11-jre
+WORKDIR /app
+COPY target/*.jar app.jar
+ENTRYPOINT ["java","-jar","app.jar"]
+===== ./services/appointment-service/pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.15</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.zjgsu.tfy</groupId>
+    <artifactId>appointment-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>appointment-service</name>
+    <description>appointment service</description>
+
+    <properties>
+        <java.version>11</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <version>2021.0.5.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <version>3.1.5</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.5.3.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/AppointmentServiceApplication.java =====
+package com.zjgsu.tfy.appointmentservice;
+
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@MapperScan("com.zjgsu.tfy.appointmentservice.mapper")
+public class AppointmentServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(AppointmentServiceApplication.class, args);
+    }
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/config/RestTemplateConfig.java =====
+package com.zjgsu.tfy.appointmentservice.config;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestTemplate;
+
+@Configuration
+public class RestTemplateConfig {
+    @Value("${remote.pet-service.connect-timeout}")
+    private int connectTimeout;
+    @Value("${remote.pet-service.read-timeout}")
+    private int readTimeout;
+
+    @Bean
+    public RestTemplate restTemplate(){
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeout);
+        factory.setReadTimeout(readTimeout);
+        return new RestTemplate(factory);
+    }
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/controller/AppointmentController.java =====
+package com.zjgsu.tfy.appointmentservice.controller;
+
+import com.zjgsu.tfy.appointmentservice.entity.Appointment;
+import com.zjgsu.tfy.appointmentservice.service.AppointmentService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("/appointment")
+public class AppointmentController {
+
+    @Resource
+    private AppointmentService appointmentService;
+
+    @PostMapping("/add")
+    public String add(@RequestBody Appointment appointment){
+        int res = appointmentService.addAppointment(appointment);
+        return res > 0 ? "success" : "fail";
+    }
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/entity/Appointment.java =====
+package com.zjgsu.tfy.appointmentservice.entity;
+
+import java.util.Date;
+
+public class Appointment {
+    private Long id;
+    private Long petId;
+    private Long userId;
+    private Date appointTime;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getPetId() {
+        return petId;
+    }
+
+    public void setPetId(Long petId) {
+        this.petId = petId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public Date getAppointTime() {
+        return appointTime;
+    }
+
+    public void setAppointTime(Date appointTime) {
+        this.appointTime = appointTime;
+    }
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/mapper/AppointmentMapper.java =====
+package com.zjgsu.tfy.appointmentservice.mapper;
+
+import com.zjgsu.tfy.appointmentservice.entity.Appointment;
+import org.apache.ibatis.annotations.Insert;
+
+public interface AppointmentMapper {
+
+    @Insert("insert into t_appointment(pet_id,user_id,appoint_time) values(#{petId},#{userId},#{appointTime})")
+    int insert(Appointment appointment);
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/service/AppointmentService.java =====
+package com.zjgsu.tfy.appointmentservice.service;
+
+import com.zjgsu.tfy.appointmentservice.entity.Appointment;
+
+public interface AppointmentService {
+    int addAppointment(Appointment appointment);
+}
+===== ./services/appointment-service/src/main/java/com/zjgsu/tfy/appointmentservice/service/impl/AppointmentServiceImpl.java =====
+package com.zjgsu.tfy.appointmentservice.service.impl;
+
+import com.zjgsu.tfy.appointmentservice.entity.Appointment;
+import com.zjgsu.tfy.appointmentservice.mapper.AppointmentMapper;
+import com.zjgsu.tfy.appointmentservice.service.AppointmentService;
+import org.springframework.stereotype.Service;
+import javax.annotation.Resource;
+
+@Service
+public class AppointmentServiceImpl implements AppointmentService {
+
+    @Resource
+    private AppointmentMapper appointmentMapper;
+
+    @Override
+    public int addAppointment(Appointment appointment) {
+        return appointmentMapper.insert(appointment);
+    }
+}
+===== ./services/appointment-service/src/main/resources/application.yml =====
+spring:
+  application:
+    name: appointment-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos:8848
+  datasource:
+    url: jdbc:mysql://mysql:3306/micro_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD}
+remote:
+  pet-service:
+    url: http://pet-service:8080
+    connect-timeout: 3000
+    read-timeout: 5000
+===== ./services/compose.yaml =====
+version: '3.8'
+
+services:
+  mysql:
+    image: docker.1ms.run/mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command:
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+
+  nacos-server:
+    image: docker.1ms.run/nacos/nacos-server:v2.2.3
+    container_name: nacos-server
+    restart: always
+    environment:
+      - MODE=standalone
+      - JAVA_OPT=-XX:-UseContainerSupport
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    restart: always
+    depends_on:
+      - mysql
+      - nacos-server
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/user_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123456
+      NACOS_ADDR: nacos-server:8848
+
+  pet-service:
+    build: ./pet-service
+    container_name: pet-service
+    restart: always
+    depends_on:
+      - mysql
+      - nacos-server
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pet_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123456
+      NACOS_ADDR: nacos-server:8848
+
+  appointment-service:
+    build: ./appointment-service
+    container_name: appointment-service
+    restart: always
+    depends_on:
+      - mysql
+      - nacos-server
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/appointment_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123456
+      NACOS_ADDR: nacos-server:8848
+
+volumes:
+  mysql-data:
+===== ./services/init.sql =====
+-- 创建三个独立数据库
+CREATE DATABASE IF NOT EXISTS db_user DEFAULT CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS db_pet DEFAULT CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS db_appointment DEFAULT CHARACTER SET utf8mb4;
+
+USE db_user;
+CREATE TABLE IF NOT EXISTS t_user (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  age INT
+);
+
+USE db_pet;
+CREATE TABLE IF NOT EXISTS t_pet (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  pet_name VARCHAR(50) NOT NULL,
+  type VARCHAR(30)
+);
+
+USE db_appointment;
+CREATE TABLE IF NOT EXISTS t_appointment (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  pet_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  appoint_time DATETIME
+);
+===== ./services/pet-service/Dockerfile =====
+FROM docker.1ms.run/eclipse-temurin:11-jre
+WORKDIR /app
+COPY target/*.jar app.jar
+ENTRYPOINT ["java","-jar","app.jar"]
+===== ./services/pet-service/pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.15</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.zjgsu.tfy</groupId>
+    <artifactId>pet-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>pet-service</name>
+    <description>pet service</description>
+
+    <properties>
+        <java.version>11</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <version>2021.0.5.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <version>3.1.5</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.5.3.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/PetServiceApplication.java =====
+package com.zjgsu.tfy.petservice;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@MapperScan("com.zjgsu.tfy.petservice.mapper")
+public class PetServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(PetServiceApplication.class, args);
+    }
+}
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/controller/PetController.java =====
+package com.zjgsu.tfy.petservice.controller;
+
+import com.zjgsu.tfy.petservice.entity.Pet;
+import com.zjgsu.tfy.petservice.service.PetService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("/pet")
+public class PetController {
+    @Resource
+    private PetService petService;
+
+    @PostMapping("/add")
+    public String add(@RequestBody Pet pet){
+        petService.addPet(pet);
+        return "success";
+    }
+}
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/entity/Pet.java =====
+package com.zjgsu.tfy.petservice.entity;
+
+public class Pet {
+    private Long id;
+    private String petName;
+    private String type;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getPetName() {
+        return petName;
+    }
+
+    public void setPetName(String petName) {
+        this.petName = petName;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+}
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/mapper/PetMapper.java =====
+package com.zjgsu.tfy.petservice.mapper;
+
+import com.zjgsu.tfy.petservice.entity.Pet;
+import org.apache.ibatis.annotations.Insert;
+
+public interface PetMapper {
+    @Insert("INSERT INTO t_pet(pet_name, type) VALUES(#{petName}, #{type})")
+    int insert(Pet pet);
+}
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/service/PetService.java =====
+package com.zjgsu.tfy.petservice.service;
+
+import com.zjgsu.tfy.petservice.entity.Pet;
+
+public interface PetService {
+    void addPet(Pet pet);
+}
+===== ./services/pet-service/src/main/java/com/zjgsu/tfy/petservice/service/impl/PetServiceImpl.java =====
+package com.zjgsu.tfy.petservice.service.impl;
+
+import com.zjgsu.tfy.petservice.entity.Pet;
+import com.zjgsu.tfy.petservice.mapper.PetMapper;
+import com.zjgsu.tfy.petservice.service.PetService;
+import org.springframework.stereotype.Service;
+import javax.annotation.Resource;
+
+@Service
+public class PetServiceImpl implements PetService {
+    @Resource
+    private PetMapper petMapper;
+
+    @Override
+    public void addPet(Pet pet) {
+        petMapper.insert(pet);
+    }
+}
+===== ./services/pet-service/src/main/resources/application.yml =====
+spring:
+  application:
+    name: pet-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos:8848
+  datasource:
+    url: jdbc:mysql://mysql:3306/micro_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD}
+===== ./services/user-service/Dockerfile =====
+FROM docker.1ms.run/eclipse-temurin:11-jre
+WORKDIR /app
+COPY target/*.jar app.jar
+ENTRYPOINT ["java","-jar","app.jar"]
+===== ./services/user-service/pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.15</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.zjgsu.tfy</groupId>
+    <artifactId>user-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>user-service</name>
+    <description>user service</description>
+
+    <properties>
+        <java.version>11</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <version>2021.0.5.0</version>
+        </dependency>
+        <!-- 补上这个，提供 @EnableDiscoveryClient -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <version>3.1.5</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.5.3.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/UserServiceApplication.java =====
+package com.zjgsu.tfy.userservice;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@MapperScan("com.zjgsu.tfy.userservice.mapper")
+public class UserServiceApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(UserServiceApplication.class, args);
+    }
+}
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/controller/UserController.java =====
+package com.zjgsu.tfy.userservice.controller;
+
+import com.zjgsu.tfy.userservice.entity.User;
+import com.zjgsu.tfy.userservice.service.UserService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("/user")
+public class UserController {
+    @Resource
+    private UserService userService;
+
+    @PostMapping("/add")
+    public String add(@RequestBody User user){
+        userService.addUser(user);
+        return "success";
+    }
+}
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/entity/User.java =====
+package com.zjgsu.tfy.userservice.entity;
+
+public class User {
+    private Long id;
+    private String name;
+    private Integer age;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+}
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/mapper/UserMapper.java =====
+package com.zjgsu.tfy.userservice.mapper;
+
+import com.zjgsu.tfy.userservice.entity.User;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+
+public interface UserMapper {
+    @Insert("INSERT INTO t_user(name, age) VALUES(#{name}, #{age})")
+    int insert(User user);
+}
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/service/UserService.java =====
+package com.zjgsu.tfy.userservice.service;
+
+import com.zjgsu.tfy.userservice.entity.User;
+
+public interface UserService {
+    void addUser(User user);
+}
+===== ./services/user-service/src/main/java/com/zjgsu/tfy/userservice/service/impl/UserServiceImpl.java =====
+package com.zjgsu.tfy.userservice.service.impl;
+
+import com.zjgsu.tfy.userservice.entity.User;
+import com.zjgsu.tfy.userservice.mapper.UserMapper;
+import com.zjgsu.tfy.userservice.service.UserService;
+import org.springframework.stereotype.Service;
+import javax.annotation.Resource;
+
+@Service
+public class UserServiceImpl implements UserService {
+    @Resource
+    private UserMapper userMapper;
+
+    @Override
+    public void addUser(User user) {
+        userMapper.insert(user);
+    }
+}
+===== ./services/user-service/src/main/resources/application.yml =====
+spring:
+  application:
+    name: user-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos:8848
+  datasource:
+    url: jdbc:mysql://mysql:3306/micro_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD}

@@ -4,4 +4,5 @@ import com.zjgsu.tfy.petservice.entity.Pet;
 
 public interface PetService {
     void addPet(Pet pet);
+    Pet getPetById(Long id);
 }

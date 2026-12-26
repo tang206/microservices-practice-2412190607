@@ -2,6 +2,10 @@ package com.zjgsu.tfy.petservice.controller;
 
 import com.zjgsu.tfy.petservice.entity.Pet;
 import com.zjgsu.tfy.petservice.service.PetService;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,4 +23,10 @@ public class PetController {
         petService.addPet(pet);
         return "success";
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<Pet> getById(@PathVariable Long id) {
+    Pet pet = petService.getPetById(id);
+    if (pet == null) return ResponseEntity.notFound().build();
+    return ResponseEntity.ok(pet);
+}
 }
