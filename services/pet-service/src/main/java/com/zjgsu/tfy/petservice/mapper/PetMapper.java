@@ -10,4 +10,5 @@ public interface PetMapper {
     int insert(Pet pet);
     @Select("SELECT id, pet_name AS petName, type FROM t_pet WHERE id = #{id}")
     Pet selectById(@Param("id") Long id);
+    
 }

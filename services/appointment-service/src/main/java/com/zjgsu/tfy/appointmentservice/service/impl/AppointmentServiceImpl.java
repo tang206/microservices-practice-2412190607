@@ -1,44 +1,45 @@
 package com.zjgsu.tfy.appointmentservice.service.impl;
 
+import com.zjgsu.tfy.appointmentservice.client.PetClient;
+import com.zjgsu.tfy.appointmentservice.client.UserClient;
 import com.zjgsu.tfy.appointmentservice.entity.Appointment;
 import com.zjgsu.tfy.appointmentservice.mapper.AppointmentMapper;
 import com.zjgsu.tfy.appointmentservice.service.AppointmentService;
-import org.springframework.cloud.client.ServiceInstance;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 @Service
 public class AppointmentServiceImpl implements AppointmentService {
 
     @Resource
     private AppointmentMapper appointmentMapper;
+
     @Resource
-    private DiscoveryClient discoveryClient;
+    private UserClient userClient;
+
     @Resource
-    private RestTemplate restTemplate;
+    private PetClient petClient;
 
     @Override
     public int addAppointment(Appointment appointment) {
-        ServiceInstance user = getInstance("user-service");
-        String userUrl = "http://" + user.getHost() + ":" + user.getPort() + "/user/" + appointment.getUserId();
-        restTemplate.getForObject(userUrl, String.class);
+        try {
+            userClient.getUser(appointment.getUserId());
+        } catch (FeignException.NotFound e) {
+            throw new RuntimeException("用户不存在，userId=" + appointment.getUserId());
+        } catch (Exception e) {
+            throw new RuntimeException("user-service 调用失败: " + e.getMessage());
+        }
 
-        ServiceInstance pet = getInstance("pet-service");
-        String petUrl = "http://" + pet.getHost() + ":" + pet.getPort() + "/pet/" + appointment.getPetId();
-        restTemplate.getForObject(petUrl, String.class);
+        try {
+            petClient.getPet(appointment.getPetId());
+        } catch (FeignException.NotFound e) {
+            throw new RuntimeException("宠物不存在，petId=" + appointment.getPetId());
+        } catch (Exception e) {
+            throw new RuntimeException("pet-service 调用失败: " + e.getMessage());
+        }
 
         return appointmentMapper.insert(appointment);
-    }
-
-    private ServiceInstance getInstance(String serviceName) {
-        List<ServiceInstance> instances = discoveryClient.getInstances(serviceName);
-        if (instances == null || instances.isEmpty()) {
-            throw new RuntimeException(serviceName + " 无可用实例");
-        }
-        return instances.get(0);
     }
 }

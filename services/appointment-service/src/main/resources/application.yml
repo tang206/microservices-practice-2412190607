@@ -11,6 +11,9 @@ spring:
         username: ${NACOS_USERNAME:nacos}
         password: ${NACOS_PASSWORD:nacos}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
+    loadbalancer:
+      cache:
+        enabled: false
   datasource:
     url: jdbc:mysql://mysql:3306/db_appointment?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root
