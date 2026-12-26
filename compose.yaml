@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 services:
   mysql:
     image: docker.1ms.run/mysql:8.4.11
@@ -36,8 +35,9 @@ volumes:
   mysql-data:
 
 networks:
-=======
+
 services:
+
   mysql:
     image: docker.1ms.run/mysql:8.4.11
     environment:

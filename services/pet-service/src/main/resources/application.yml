@@ -1,13 +1,11 @@
-server:
-  port: 8082
-  address: 0.0.0.0
 spring:
+  application:
+    name: pet-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos:8848
   datasource:
-    url: jdbc:mysql://mysql:3306/db_pet?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://mysql:3306/micro_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root
-    password: root123456
-    driver-class-name: com.mysql.cj.jdbc.Driver
-mybatis:
-  mapper-locations: classpath:mapper/*.xml
-  configuration:
-    map-underscore-to-camel-case: true
+    password: ${MYSQL_ROOT_PASSWORD}

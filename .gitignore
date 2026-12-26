@@ -54,3 +54,5 @@ Thumbs.db
 # maven
 >>>>>>> 241b84458a3a30ce3253ebaa13aa918cc183a8b6
 .mvn/wrapper/maven-wrapper.jar
+
+services/.env
