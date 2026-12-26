@@ -9,8 +9,8 @@
 ```mermaid
 flowchart LR
     Client[客户端] -->|POST /appointment/add| A[appointment-service:8083]
-    A -->|OpenFeign GET /user/{id}| B[user-service:8081]
-    A -->|OpenFeign GET /pet/{id}| C[pet-service:8082 多实例]
+    A -->|OpenFeign GET /user/id| B[user-service:8081]
+    A -->|OpenFeign GET /pet/id| C[pet-service:8082 多实例]
     B --> DB1[(db_user)]
     C --> DB2[(db_pet)]
     A --> DB3[(db_appointment)]
