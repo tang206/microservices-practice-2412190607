@@ -37,7 +37,4 @@ Nacos 关键配置：
 - 数据卷：`nacos-data:/home/nacos/data`
 - 健康检查：`curl -f http://localhost:8080/`
 
-首次启动后，通过 Nacos 3.x 初始化管理员接口初始化了管理员密码：
-
-```bash
-curl -X POST 'http://localhost:8848/nacos/v3/auth/user/admin' -d 'password=nacos123456'
+首次启动后，通过 Nacos 3.x 初始化管理员接口初始化了管理员密码
