@@ -170,3 +170,84 @@ curl -X POST -H "Content-Type: application/json" -d '{
 curl http://localhost:8080/api/visits/pet/1
 ```
 验证结果：接口调用成功，数据存入 MySQL，重启容器后数据不丢失，持久化生效。
+---
+
+## Nacos 服务注册与发现
+
+### 1. 启动方式
+
+```bash
+cd services
+docker compose up -d --build
+Nacos 控制台：http://localhost:18080/
+Nacos 服务端 API：http://localhost:8848
+Nacos 初始管理员：nacos / password
+···
+2. 服务端口与数据库
+服务	端口	数据库
+user-service	8081	db_user
+pet-service	8082	db_pet
+appointment-service	8083	db_appointment
+3. 服务注册
+启动后进入 Nacos 控制台 → 服务管理 → 服务列表，可看到：
+
+user-service
+
+pet-service
+
+appointment-service
+
+每个服务健康实例数为 1。
+
+4. 服务发现与跨服务调用
+appointment-service 新增预约时，通过 DiscoveryClient.getInstances("user-service") 与 DiscoveryClient.getInstances("pet-service") 实时获取实例 IP:端口，使用 RestTemplate 调用 /user/{id} 与 /pet/{id} 校验后写入预约表。不缓存实例、不写死地址。
+
+验证：
+
+```bash
+curl -X POST http://localhost:8081/user/add -H "Content-Type: application/json" -d '{"name":"张三","age":20}'
+curl -X POST http://localhost:8082/pet/add -H "Content-Type: application/json" -d '{"petName":"旺财","type":"dog"}'
+curl -X POST http://localhost:8083/appointment/add -H "Content-Type: application/json" -d '{"userId":1,"petId":1,"appointTime":"2026-12-30T10:00:00"}'
+```
+返回 success 表示调用链路正常。
+
+5. 健康检查
+```bash
+curl http://localhost:8081/actuator/health
+curl http://localhost:8082/actuator/health
+curl http://localhost:8083/actuator/health
+```
+返回 {"status":"UP"}。
+
+6. 冒烟测试脚本
+```bash
+cd scripts
+chmod +x smoke-test.sh
+./smoke-test.sh
+```
+脚本检查 Nacos 控制台与三个服务健康端点，任一失败退出非 0。
+
+7. 下线与恢复验证
+```bash
+docker stop pet-service
+curl -X POST http://localhost:8083/appointment/add -H "Content-Type: application/json" -d '{"userId":1,"petId":1,"appointTime":"2026-12-30T11:00:00"}'
+
+docker start pet-service
+sleep 10
+curl -X POST http://localhost:8083/appointment/add -H "Content-Type: application/json" -d '{"userId":1,"petId":1,"appointTime":"2026-12-30T12:00:00"}'
+```
+8. 配置说明
+三个服务均通过环境变量读取 Nacos 配置：
+
+```yaml
+spring:
+  application:
+    name: user-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:nacos-server:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos123456}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+```
