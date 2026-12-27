@@ -7,7 +7,10 @@ USE db_user;
 CREATE TABLE IF NOT EXISTS t_user (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(50) NOT NULL,
-  age INT
+  age INT,
+  username VARCHAR(50) UNIQUE,
+  password VARCHAR(100),
+  role VARCHAR(20) DEFAULT 'USER'
 );
 
 USE db_pet;

@@ -20,4 +20,8 @@ public class UserServiceImpl implements UserService {
     public User getUserById(Long id) {
         return userMapper.selectById(id);
     }
+    @Override
+    public User findByUsername(String username) {
+        return userMapper.selectByUsername(username);
+    }
 }

@@ -99,6 +99,21 @@ services:
       NACOS_USERNAME: nacos
       NACOS_PASSWORD: nacos123456
       NACOS_GROUP: DEFAULT_GROUP
+    
+  gateway-service:
+    build: ./services/gateway-service
+    container_name: gateway-service
+    restart: always
+    depends_on:
+      nacos-server:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      NACOS_SERVER_ADDR: nacos-server:8848
+      NACOS_USERNAME: nacos
+      NACOS_PASSWORD: nacos123456
+      NACOS_GROUP: DEFAULT_GROUP
 
 volumes:
   mysql-data:

@@ -105,6 +105,8 @@ services:
       NACOS_PASSWORD: nacos
       NACOS_GROUP: DEFAULT_GROUP
 
+  
+
 volumes:
   mysql-data:
   nacos-data:
