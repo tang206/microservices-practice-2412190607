@@ -3,6 +3,9 @@ package com.zjgsu.tfy.userservice.controller;
 import com.zjgsu.tfy.userservice.entity.User;
 import com.zjgsu.tfy.userservice.service.UserService;
 import com.zjgsu.tfy.userservice.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
+@RefreshScope
 public class UserController {
 
     @Resource
@@ -21,6 +25,14 @@ public class UserController {
     private PasswordEncoder passwordEncoder;
     @Resource
     private JwtUtil jwtUtil;
+    @Resource
+    private Environment env;
+
+    @Value("${app.jwt.expire-ms:3600000}")
+    private long jwtExpireMs;
+
+    @Value("${app.business.open:true}")
+    private boolean businessOpen;
 
     @PostMapping("/add")
     public String add(@RequestBody User user) {
@@ -63,8 +75,18 @@ public class UserController {
 
     @GetMapping("/admin/info")
     public Map<String, Object> adminInfo() {
-    Map<String, Object> res = new HashMap<>();
-    res.put("msg", "admin only");
-    return res;
-}
+        Map<String, Object> res = new HashMap<>();
+        res.put("msg", "admin only");
+        return res;
+    }
+
+    @GetMapping("/config/test")
+    public Map<String, Object> configTest() {
+        Map<String, Object> res = new HashMap<>();
+        res.put("env.jwtExpireMs", env.getProperty("app.jwt.expire-ms"));
+        res.put("env.businessOpen", env.getProperty("app.business.open"));
+        res.put("value.jwtExpireMs", jwtExpireMs);
+        res.put("value.businessOpen", businessOpen);
+        return res;
+    }
 }

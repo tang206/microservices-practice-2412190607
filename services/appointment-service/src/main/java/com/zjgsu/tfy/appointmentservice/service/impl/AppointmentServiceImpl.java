@@ -4,6 +4,7 @@ import com.zjgsu.tfy.appointmentservice.client.PetClient;
 import com.zjgsu.tfy.appointmentservice.client.UserClient;
 import com.zjgsu.tfy.appointmentservice.entity.Appointment;
 import com.zjgsu.tfy.appointmentservice.mapper.AppointmentMapper;
+import com.zjgsu.tfy.appointmentservice.mq.AppointmentEventPublisher;
 import com.zjgsu.tfy.appointmentservice.service.AppointmentService;
 import feign.FeignException;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,9 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Resource
     private PetClient petClient;
+
+    @Resource
+    private AppointmentEventPublisher eventPublisher;
 
     @Override
     public int addAppointment(Appointment appointment) {
@@ -40,6 +44,17 @@ public class AppointmentServiceImpl implements AppointmentService {
             throw new RuntimeException("pet-service 调用失败: " + e.getMessage());
         }
 
-        return appointmentMapper.insert(appointment);
+        int rows = appointmentMapper.insert(appointment);
+
+        if (rows > 0) {
+            eventPublisher.publishCreated(
+                    appointment.getId(),
+                    appointment.getUserId(),
+                    appointment.getPetId(),
+                    String.valueOf(appointment.getAppointTime())
+            );
+        }
+
+        return rows;
     }
 }

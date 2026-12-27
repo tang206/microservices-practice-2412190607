@@ -9,11 +9,16 @@ spring:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:nacos-server:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:nacos}
+        password: ${NACOS_PASSWORD:nacos123456}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
     loadbalancer:
       cache:
         enabled: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
   datasource:
     url: jdbc:mysql://mysql:3306/db_appointment?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root

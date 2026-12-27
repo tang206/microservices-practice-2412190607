@@ -43,6 +43,22 @@ services:
       retries: 30
       start_period: 30s
 
+  rabbitmq:
+    image: docker.1ms.run/rabbitmq:3.13-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   user-service:
     build: ./services/user-service
     container_name: user-service
@@ -51,6 +67,8 @@ services:
       mysql:
         condition: service_healthy
       nacos-server:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     ports:
       - "8081:8081"
@@ -62,6 +80,10 @@ services:
       NACOS_USERNAME: nacos
       NACOS_PASSWORD: nacos123456
       NACOS_GROUP: DEFAULT_GROUP
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
 
   pet-service:
     build: ./services/pet-service
@@ -89,6 +111,8 @@ services:
         condition: service_healthy
       nacos-server:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "8083:8083"
     environment:
@@ -99,7 +123,11 @@ services:
       NACOS_USERNAME: nacos
       NACOS_PASSWORD: nacos123456
       NACOS_GROUP: DEFAULT_GROUP
-    
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+
   gateway-service:
     build: ./services/gateway-service
     container_name: gateway-service

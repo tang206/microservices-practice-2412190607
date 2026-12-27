@@ -11,10 +11,10 @@ spring:
         username: ${NACOS_USERNAME:nacos}
         password: ${NACOS_PASSWORD:nacos123456}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
+    loadbalancer:
+      cache:
+        enabled: false
     gateway:
-      discovery:
-        locator:
-          enabled: false
       routes:
         - id: user-service
           uri: lb://user-service
