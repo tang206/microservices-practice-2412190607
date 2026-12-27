@@ -251,3 +251,19 @@ spring:
         password: ${NACOS_PASSWORD:nacos123456}
         group: ${NACOS_GROUP:DEFAULT_GROUP}
 ```
+
+## 网关测试账号
+
+| 账号 | 密码 | 角色 | 说明 |
+|---|---|---|---|
+| user1 | 123456 | USER | 普通用户 |
+| admin | 123456 | ADMIN | 管理员 |
+
+网关入口：`http://localhost:8080`  
+认证流程与路由表见 `docs/security.md`。
+
+验证脚本：
+
+```bash
+./scripts/auth-test.sh
+```
